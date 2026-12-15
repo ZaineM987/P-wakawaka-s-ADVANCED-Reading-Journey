@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pīwakawaka's Advanced Journeys: English Reading & Writing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Advanced Literary Typography: Fraunces for classic storybook display headings, Plus Jakarta Sans for crystal-clear reading -->
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,900;1,9..144,700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #fffbf2; /* Warm Literary Parchment */
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100%; height: 100%;
+            overflow: hidden; 
+            user-select: none; 
+            -webkit-user-select: none; 
+            /* QA Fix: Prevent mobile pull-to-refresh while allowing smooth inner vertical scrolling */
+            overscroll-behavior-y: none;
+        }
+        
+        h1, h2, h3, .serif-heading {
+            font-family: 'Fraunces', Georgia, serif;
+            letter-spacing: -0.01em;
+        }
+        
+        /* Storybook Manuscript Ruled Paper Background */
+        .story-lines {
+            background-image: 
+                linear-gradient(to bottom, transparent 39px, rgba(217, 119, 6, 0.14) 40px),
+                linear-gradient(to right, rgba(225, 29, 72, 0.12) 2px, transparent 2px);
+            background-size: 100% 40px, 48px 100%;
+            background-position: 0 0, 32px 0;
+            z-index: 0;
+        }
+
+        .animate-float { animation: float 4s ease-in-out infinite; transform-origin: bottom center; }
+        @keyframes float { 0% { transform: translateY(0px) scale(1) rotate(-1deg); } 50% { transform: translateY(-12px) scale(1.02) rotate(1deg); } 100% { transform: translateY(0px) scale(1) rotate(-1deg); } }
+        
+        .animate-bounce-fast { animation: bounce-fast 0.6s infinite; }
+        @keyframes bounce-fast { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        
+        .animate-pulse-glow { animation: pulse-glow 2.5s infinite alternate; }
+        @keyframes pulse-glow { 0% { box-shadow: 0 0 15px rgba(245, 158, 11, 0.35); } 100% { box-shadow: 0 0 35px rgba(225, 29, 72, 0.55); } }
+        
+        .game-btn { 
+            box-shadow: 0 6px 0px rgba(120, 53, 15, 0.18); 
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1); 
+            touch-action: pan-y manipulation;
+        }
+        .game-btn:active:not(:disabled) { 
+            transform: translateY(6px) !important; 
+            box-shadow: 0 0px 0px rgba(120, 53, 15, 0.18) !important; 
+        }
+        .level-locked { filter: grayscale(100%) opacity(0.6); pointer-events: none; }
+        
+        .error-shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-8px, 0, 0); } 40%, 60% { transform: translate3d(8px, 0, 0); } }
+        
+        .screen-container { transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease-in-out; }
+        .slide-in-right { transform: translateX(0%); opacity: 1; pointer-events: auto; }
+        .slide-out-left { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+        .slide-out-right { transform: translateX(100%); opacity: 0; pointer-events: none; }
+        
+        .particle { position: absolute; pointer-events: none; animation: pop 0.9s cubic-bezier(0.25, 1, 0.5, 1) forwards; z-index: 100; font-size: 2rem; }
+        @keyframes pop { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(1.5) rotate(var(--rot)); opacity: 0; } }
+        
+        .star-filled { filter: grayscale(0%) opacity(1) drop-shadow(0 0 6px #f59e0b); transform: scale(1.15); transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .star-empty { filter: grayscale(100%) opacity(0.4); transform: scale(0.9); transition: all 0.3s; }
+        
+        /* Gold Master Smartphone Scroll System - Guarantees every answer option is reachable */
+        .scroll-area { 
+            -webkit-overflow-scrolling: touch; 
+            overscroll-behavior-y: contain; 
+            touch-action: pan-y !important; 
+            overflow-y: auto !important;
+            overflow-x: hidden;
+            height: 100%;
+        }
+        .scroll-area * {
+            touch-action: pan-y manipulation;
+        }
+
+        .scroll-area::-webkit-scrollbar { width: 10px; }
+        .scroll-area::-webkit-scrollbar-track { background: rgba(217, 119, 6, 0.1); border-radius: 10px; }
+        .scroll-area::-webkit-scrollbar-thumb { background: rgba(217, 119, 6, 0.45); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+        
+        .tts-active { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.5); border-color: #f59e0b !important; transform: scale(1.02); transition: all 0.3s ease-in-out; }
+        
+        .speech-bubble { position: relative; }
+        .speech-bubble::after { content: ''; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); border-width: 20px 20px 0; border-style: solid; border-color: white transparent transparent transparent; display: block; width: 0; z-index: 1; }
+        .speech-bubble::before { content: ''; position: absolute; bottom: -28px; left: 50%; transform: translateX(-50%); border-width: 26px 26px 0; border-style: solid; border-color: #fcd34d transparent transparent transparent; display: block; width: 0; z-index: 0; }
+        
+        .nature-element { position: absolute; opacity: 0.45; animation: drift linear infinite; pointer-events: none; z-index: 0; font-size: 3rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.08)); }
+        @keyframes drift { from { transform: translateX(-20vw) rotate(0deg); } to { transform: translateX(120vw) rotate(360deg); } }
+        
+        .natural-sun { position: absolute; top: -10%; left: -10%; width: 320px; height: 320px; background: radial-gradient(circle, rgba(251, 191, 36, 0.22) 0%, rgba(255,255,255,0) 70%); border-radius: 50%; animation: pulse-sun 5s infinite alternate; pointer-events: none; z-index: 0; }
+        @keyframes pulse-sun { 0% { transform: scale(1); } 100% { transform: scale(1.2); } }
+        
+        #level-visual div { font-size: 4rem !important; line-height: 1 !important; }
+        @media (min-width: 640px) { #level-visual div { font-size: 6.5rem !important; } }
+    </style>
+</head>
+<body>
+
+    <!-- Literary Manuscript Background with Floating Storytelling Elements -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden story-lines">
+        <div class="natural-sun"></div>
+        <div class="nature-element" style="top: 14%; animation-duration: 45s; font-size: 4rem;">📖</div>
+        <div class="nature-element" style="top: 34%; animation-duration: 60s; animation-delay: -20s; font-size: 3rem;">🪶</div>
+        <div class="nature-element" style="top: 56%; animation-duration: 50s; animation-delay: -10s; font-size: 4.5rem;">✨</div>
+        <div class="nature-element" style="top: 76%; animation-duration: 70s; animation-delay: -30s; font-size: 3.5rem;">🏰</div>
+        <div class="absolute bottom-0 w-full h-1/2 bg-gradient-to-t from-amber-100/70 to-transparent opacity-70"></div>
+    </div>
+
+    <!-- Animal SVGs -->
+    <template id="svg-piwakawaka"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><path d="M40,55 C40,40 50,30 65,30 C75,30 80,40 75,55 C70,70 50,75 40,55 Z" fill="#8B5A2B"/><path d="M60,35 C70,35 75,45 70,55 Z" fill="#4A3020"/><ellipse cx="55" cy="50" rx="15" ry="10" fill="#E6DCC8"/><path d="M75,45 L85,42 L78,50 Z" fill="#333"/><circle cx="65" cy="40" r="3" fill="#000"/><circle cx="66" cy="39" r="1" fill="#fff"/><path d="M45,55 C20,40 10,60 15,80 C30,70 45,75 55,65 Z" fill="#A08060"/><path d="M15,80 C25,85 45,85 55,75" fill="none" stroke="#fff" stroke-width="2"/><path d="M50,70 L45,85 M55,70 L55,85" stroke="#333" stroke-width="2"/></svg></template>
+    <template id="svg-kekeno"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><path d="M10,85 C30,95 70,95 80,70 C90,40 75,20 60,25 C50,28 45,45 35,55 C20,70 10,70 10,85 Z" fill="#4a4441"/><path d="M40,70 C50,85 70,80 60,65 Z" fill="#302c2a"/><circle cx="65" cy="35" r="3" fill="#000"/><circle cx="80" cy="32" r="4" fill="#1a1a1a"/><path d="M82,35 L95,40 M82,38 L93,45" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg></template>
+    <template id="svg-kiwi"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><path d="M40,75 L40,90 M35,90 L45,90 M60,75 L60,90 M55,90 L65,90" stroke="#d97736" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="55" rx="35" ry="25" fill="#5c4033"/><circle cx="25" cy="45" r="15" fill="#5c4033"/><path d="M12,50 Q5,65 2,80" stroke="#e8c39e" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="20" cy="42" r="2.5" fill="#000"/></svg></template>
+    <template id="svg-huntaway"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><path d="M30,90 L30,50 C30,30 50,30 60,35 C75,40 85,50 85,70 L85,90 Z" fill="#111111"/><path d="M60,65 C75,65 85,75 85,90 L60,90 Z" fill="#c47029"/><circle cx="55" cy="40" r="4" fill="#c47029"/><path d="M75,55 C85,55 85,65 85,70 C75,70 70,65 75,55 Z" fill="#c47029"/><path d="M35,35 C25,45 25,60 35,55 Z" fill="#111111"/><circle cx="85" cy="55" r="3" fill="#000"/><circle cx="65" cy="45" r="2.5" fill="#fff"/><circle cx="66" cy="45" r="1.5" fill="#000"/></svg></template>
+    <template id="svg-kea"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><path d="M40,80 L40,90 M55,80 L55,90" stroke="#333" stroke-width="4" stroke-linecap="round"/><path d="M20,60 L5,85 L25,75 Z" fill="#4d5e3c"/><ellipse cx="45" cy="55" rx="25" ry="30" fill="#5e6b45"/><path d="M35,45 C50,45 65,70 45,80 Z" fill="#5e6b45"/><path d="M40,55 C55,55 60,70 45,75 Z" fill="#d95e16"/><circle cx="60" cy="35" r="18" fill="#5e6b45"/><path d="M75,30 C90,30 90,50 80,55 C85,45 80,40 75,40 Z" fill="#4a4a4a"/><circle cx="65" cy="32" r="2.5" fill="#000"/><circle cx="55" cy="40" r="4" fill="#d95e16" opacity="0.6"/></svg></template>
+    <template id="svg-whio"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><ellipse cx="50" cy="60" rx="35" ry="25" fill="#5A6B7C"/><circle cx="75" cy="40" r="15" fill="#5A6B7C"/><path d="M70,55 Q80,80 40,85 Z" fill="#8B4513"/><path d="M85,35 Q98,40 88,45 Z" fill="#E6DCC8"/><circle cx="78" cy="35" r="2.5" fill="#000"/></svg></template>
+    <template id="svg-tui"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><path d="M30,80 Q50,90 65,70 Q75,40 60,30 Q40,30 30,50 Z" fill="#1A2B3C"/><circle cx="55" cy="60" r="6" fill="#FFF" filter="drop-shadow(0 2px 2px rgba(0,0,0,0.3))"/><circle cx="65" cy="35" r="2" fill="#000"/><path d="M68,32 Q85,35 68,40 Z" fill="#111"/></svg></template>
+    <template id="svg-ruru"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><ellipse cx="50" cy="65" rx="30" ry="25" fill="#5C4033"/><circle cx="50" cy="35" r="22" fill="#4A3020"/><circle cx="40" cy="35" r="8" fill="#F4C430"/><circle cx="60" cy="35" r="8" fill="#F4C430"/><circle cx="40" cy="35" r="3" fill="#000"/><circle cx="60" cy="35" r="3" fill="#000"/><path d="M45,45 L55,45 L50,55 Z" fill="#111"/></svg></template>
+    <template id="svg-takahe"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><ellipse cx="45" cy="60" rx="35" ry="30" fill="#204070"/><ellipse cx="70" cy="40" rx="15" ry="18" fill="#204070"/><path d="M80,30 Q95,45 80,55 Z" fill="#C03030"/><circle cx="75" cy="35" r="2.5" fill="#000"/><path d="M35,80 L35,95 M55,80 L55,95" stroke="#C03030" stroke-width="4"/></svg></template>
+    <template id="svg-kakapo"><svg viewBox="0 0 100 100" class="w-28 h-28 sm:w-44 sm:h-44 drop-shadow-2xl"><ellipse cx="50" cy="55" rx="35" ry="40" fill="#557B3E"/><circle cx="50" cy="35" r="20" fill="#759A4E"/><path d="M45,40 L55,40 L50,50 Z" fill="#B0A080"/><circle cx="42" cy="32" r="2" fill="#000"/><circle cx="58" cy="32" r="2" fill="#000"/><path d="M15,55 Q5,70 15,85" stroke="#446130" stroke-width="3" fill="none"/></svg></template>
+
+    <!-- Mobile-Optimized Top Controls -->
+    <div class="absolute top-2 sm:top-4 right-2 sm:right-4 z-[60] flex gap-1.5 sm:gap-3 pointer-events-auto items-center">
+        <button id="btn-educator" class="game-btn bg-amber-600 hover:bg-amber-500 text-white rounded-full w-11 h-11 sm:w-16 sm:h-16 flex items-center justify-center text-xl sm:text-3xl border-2 sm:border-4 border-white shadow-lg" title="Educator Notes">🎓</button>
+        <button id="btn-music" class="game-btn bg-rose-500 hover:bg-rose-400 text-white rounded-full w-11 h-11 sm:w-16 sm:h-16 flex items-center justify-center text-xl sm:text-3xl border-2 sm:border-4 border-white shadow-lg" title="Toggle Music">🎵</button>
+        <button id="btn-speed" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white rounded-full px-3 sm:px-5 h-11 sm:h-16 flex items-center justify-center gap-1 sm:gap-1.5 text-lg sm:text-2xl font-black border-2 sm:border-4 border-white shadow-lg" title="Voice Speed: Storytime Slow (Tap to change)">
+            <span id="speed-icon">🐢</span>
+            <span id="speed-label" class="text-xs sm:text-base tracking-tight">Slow</span>
+        </button>
+        <button id="btn-speech" class="game-btn bg-sky-500 hover:bg-sky-400 text-white rounded-full w-11 h-11 sm:w-16 sm:h-16 flex items-center justify-center text-xl sm:text-3xl border-2 sm:border-4 border-white shadow-lg" title="Read Aloud">🔊</button>
+    </div>
+
+    <!-- MAIN HUB SCREEN -->
+    <div id="screen-hub" class="screen-container slide-in-right absolute inset-0 flex flex-col items-center pt-16 sm:pt-20 pb-4 z-20 pointer-events-none">
+        <div class="bg-white/95 p-5 sm:p-8 rounded-3xl shadow-2xl border-4 border-amber-300 mb-4 sm:mb-6 text-center max-w-3xl mx-4 z-10 shrink-0 mt-2 sm:mt-0 relative overflow-hidden pointer-events-auto">
+            <div class="absolute top-0 left-0 w-full h-2.5 bg-gradient-to-r from-amber-500 via-rose-500 to-teal-500"></div>
+            <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-900 font-extrabold text-xs sm:text-sm uppercase tracking-widest px-3.5 py-1 rounded-full border border-amber-300 mb-2">
+                <span>🪶</span> Advanced Communication • 50 Concepts
+            </div>
+            <h1 class="text-2xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-800 via-rose-700 to-amber-900 mb-2 sm:mb-3 drop-shadow-sm serif-heading">Pīwakawaka's English Reading & Writing Journey</h1>
+            <p class="text-amber-950 text-base sm:text-2xl font-bold" id="hub-instruction">Kia ora! Pick up your magic quill, it's time to become a Master Storyteller!</p>
+        </div>
+        <div id="map-nodes" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 relative z-10 w-full max-w-5xl px-4 overflow-y-auto scroll-area flex-1 min-h-0 pb-36 sm:pb-16 pointer-events-auto"></div>
+    </div>
+
+    <!-- LEVEL PLAY SCREEN -->
+    <div id="screen-level" class="screen-container slide-out-right absolute inset-0 flex flex-col z-10 pt-16 sm:pt-24 pointer-events-none">
+        
+        <div class="absolute top-2 sm:top-4 left-2 sm:left-4 z-50 flex flex-col sm:flex-row items-start sm:items-center gap-1.5 sm:gap-4 pointer-events-auto max-w-[46%] sm:max-w-[50%]">
+            <button id="btn-back" class="game-btn bg-rose-600 hover:bg-rose-500 text-white rounded-full px-4 py-2 sm:px-8 sm:py-3 font-black text-sm sm:text-2xl border-2 sm:border-4 border-white whitespace-nowrap shadow-lg">⬅️ Chapters</button>
+            <div id="level-progress" class="bg-white/95 rounded-full px-3 sm:px-5 py-1.5 sm:py-3 flex items-center gap-1 sm:gap-2 shadow-lg border-2 border-amber-300 min-h-[34px] sm:min-h-[52px] flex-wrap"></div>
+        </div>
+
+        <!-- Scrollable Level Play Area: Engineered for reliable smartphone vertical scrolling -->
+        <div class="relative flex-1 min-h-0 flex flex-col items-center justify-start p-4 sm:p-8 overflow-y-auto scroll-area z-10 w-full pointer-events-auto" id="level-playarea">
+            <div class="flex flex-col items-center justify-center w-full relative shrink-0 max-w-4xl mx-auto mt-6 sm:mt-2">
+                <div id="instruction-box" class="speech-bubble bg-white p-5 sm:p-9 rounded-3xl shadow-xl border-4 sm:border-8 border-amber-300 text-center w-full mb-7 sm:mb-10 transition-all duration-300 z-20 cursor-pointer" title="Tap to hear question">
+                    <div id="concept-badge" class="inline-block bg-amber-100 text-amber-900 font-extrabold text-xs sm:text-sm uppercase tracking-wider px-3 py-1 rounded-full border border-amber-300 mb-2"></div>
+                    <p id="level-instruction" class="text-xl sm:text-4xl font-black text-slate-800 leading-snug serif-heading"></p>
+                </div>
+                <div id="level-character" class="mb-2 sm:mb-4 z-10 transform scale-90 sm:scale-110 origin-bottom filter drop-shadow-2xl"></div>
+                <div id="level-visual" class="bg-white/95 p-5 sm:p-8 rounded-full shadow-lg border-4 border-amber-200 font-black text-gray-800 text-center flex items-center justify-center min-w-[104px] min-h-[104px] sm:min-w-[128px] sm:min-h-[128px] mb-6 sm:mb-8 transition-transform duration-200 animate-pulse-glow"></div>
+            </div>
+            
+            <!-- Answer Buttons Container -->
+            <div id="level-options" class="flex flex-col w-full max-w-3xl gap-3.5 sm:gap-5 shrink-0 mt-auto px-1 sm:px-2"></div>
+            
+            <!-- Gold Master 45svh bottom spacer so smartphone users can effortlessly scroll the 3rd option into the vertical center -->
+            <div class="w-full h-[45svh] shrink-0 pointer-events-none flex items-start justify-center pt-6">
+                <span class="text-amber-700/60 text-xs sm:text-sm font-bold tracking-wide uppercase">✨ Scroll up or down to explore all 3 answers ✨</span>
+            </div>
+        </div>
+        
+        <div id="loading-overlay" class="absolute inset-0 bg-amber-950/80 backdrop-blur-md z-[55] hidden flex-col items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-auto">
+            <div class="text-7xl animate-bounce mb-6">📖</div>
+            <h3 class="text-3xl sm:text-4xl font-black text-amber-100 bg-amber-900/90 px-8 sm:px-10 py-4 rounded-full shadow-2xl border-4 border-amber-400 serif-heading">Turning the Page...</h3>
+        </div>
+    </div>
+
+    <!-- SUCCESS MODAL -->
+    <div id="modal-success" class="absolute inset-0 bg-slate-900/60 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-8 sm:p-12 rounded-3xl shadow-2xl border-8 border-amber-400 text-center max-w-md mx-4 transform transition-transform scale-90" id="success-box">
+            <div class="text-8xl mb-6 animate-bounce">🪶</div>
+            <h2 class="text-4xl font-black text-amber-700 mb-4 serif-heading" id="success-title">Ka pai! Wonderful Writer!</h2>
+            <p class="text-2xl font-bold text-slate-700 mb-8" id="success-msg">Chapter Complete! Your story is growing!</p>
+            <button id="btn-next" class="game-btn bg-amber-600 hover:bg-amber-500 text-white font-black text-2xl sm:text-3xl py-5 px-10 rounded-full border-4 border-white w-full shadow-lg serif-heading">Next Chapter!</button>
+        </div>
+    </div>
+
+    <!-- FINALE MODAL -->
+    <div id="modal-finale" class="absolute inset-0 bg-slate-900/80 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-8 sm:p-12 rounded-3xl shadow-2xl border-8 border-rose-500 text-center max-w-lg mx-4 transform transition-transform scale-90 relative overflow-hidden" id="finale-box">
+            <div class="absolute inset-0 story-lines opacity-40 pointer-events-none"></div>
+            <div class="text-8xl sm:text-9xl mb-6 animate-bounce relative z-10">📚🪶👑</div>
+            <h2 class="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-700 to-rose-600 mb-4 relative z-10 serif-heading">Tino Pai Rawa Atu!</h2>
+            <p class="text-xl sm:text-2xl font-bold text-slate-700 mb-8 relative z-10">You completed the Advanced English Reading & Writing Journey! You are a Master Storyteller!</p>
+            <button id="btn-restart" class="game-btn bg-rose-600 hover:bg-rose-500 text-white font-black text-2xl sm:text-3xl py-5 px-10 rounded-full border-4 border-white w-full shadow-xl relative z-10 serif-heading">Write a New Story</button>
+        </div>
+    </div>
+
+    <!-- EDUCATOR MODAL -->
+    <div id="modal-educator" class="absolute inset-0 bg-slate-900/60 flex items-center justify-center z-[80] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-6 sm:p-10 rounded-3xl shadow-2xl border-8 border-amber-500 max-w-3xl mx-4 transform transition-transform scale-90 max-h-[90vh] overflow-y-auto scroll-area" id="educator-box">
+            <h2 class="text-3xl sm:text-4xl font-black text-amber-800 mb-6 text-center serif-heading">Educator Notes: Advanced Literacy & Expression</h2>
+            <div class="text-slate-800 space-y-5 mb-8 text-base sm:text-xl font-medium">
+                <p>This edition of <strong>Pīwakawaka's Advanced Journeys</strong> integrates all <strong>50 English Reading and Writing (Advanced Communication) Concepts</strong>—guiding young learners from basic literacy into the art of Storytelling, Expression, and Creative Authorship.</p>
+                <p>Designed around <strong>Cognitive Load Theory (CLT)</strong> and experiential learning:</p>
+                <ul class="list-disc pl-8 space-y-3 font-bold">
+                    <li><strong>Advanced Literary Typography & Theme:</strong> Set on warm storybook manuscript paper using <em>Fraunces</em> (an expressive editorial display serif) paired with <em>Plus Jakarta Sans</em> for effortless reading legibility on mobile screens.</li>
+                    <li><strong>4-Stage Developmental Progression:</strong>
+                        <ul class="list-circle pl-6 mt-2 space-y-1 font-semibold text-slate-700">
+                            <li><strong>Concepts 1–10 (The Seed):</strong> Story building blocks—Hero, Setting, Problem, Solution, Beginning, Middle, End, Title, and Blurb.</li>
+                            <li><strong>Concepts 11–30 (The Sprout):</strong> Words & Expression—Nouns, Verbs, Sparkly Adjectives, Adverbs, Dialogue, Author's Purpose, Drafting, Editing, Publishing, Similes, and Fact vs. Opinion.</li>
+                            <li><strong>Concepts 31–45 (The Stem):</strong> Literary Devices & Journalism—Brainstorming, Hooks, Suspense, Climax, Theme, Alliteration, Metaphor, Hyperbole, Point of View, News, and Gentle Debating.</li>
+                            <li><strong>Concepts 46–50 (The Bloom):</strong> Empowering the child as a bold, heartfelt Master Storyteller.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Smartphone Experiential Scrolling:</strong> Engineered with unrestricted vertical touch-scrolling and a <code>45svh</code> bottom scroll cushion so learners can always inspect and listen to all three answer choices before deciding.</li>
+                </ul>
+            </div>
+            <button id="btn-close-educator" class="game-btn bg-amber-600 hover:bg-amber-500 text-white font-black text-2xl py-4 px-8 rounded-full border-4 border-white w-full text-center shadow-lg serif-heading">Back to the Storybook!</button>
+        </div>
+    </div>
+
+    <script>
+        const GameState = { 
+            unlockedLevel: 1, 
+            currentLevelObj: null, 
+            currentScreen: 'hub', 
+            currentQuestionIndex: 0,
+            isTransitioning: false 
+        };
+
+        // Child-centric Speech Pacing controller (defaults to Storytime Slow for 4-to-6-year-olds)
+        const SpeechPacing = {
+            modes: [
+                { rate: 0.76, pauseMs: 420, label: 'Slow', icon: '🐢', title: 'Voice Speed: Storytime Slow (Best for 4-6 yrs)' },
+                { rate: 0.68, pauseMs: 520, label: 'Extra Slow', icon: '🐌', title: 'Voice Speed: Extra Gentle' },
+                { rate: 0.86, pauseMs: 300, label: 'Normal', icon: '🐇', title: 'Voice Speed: Relaxed Normal' }
+            ],
+            currentIndex: 0,
+            get current() { return this.modes[this.currentIndex]; },
+            cycle() {
+                this.currentIndex = (this.currentIndex + 1) % this.modes.length;
+                return this.current;
+            }
+        };
+
+        const SoundManager = {
+            isMusicPlaying: false, initialized: false, bgMusic: null, bgParts: [], uiSynth: null, fxSynth: null, errorSynth: null,
+            init() {
+                if(this.initialized) return;
+                
+                this.uiSynth = new Tone.Synth({ oscillator: { type: "sine" }, envelope: { attack: 0.01, decay: 0.1, sustain: 0, release: 0.1 }}).toDestination();
+                this.uiSynth.volume.value = -12;
+                
+                this.fxSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "triangle" }, envelope: { attack: 0.05, decay: 0.3, sustain: 0.2, release: 1 }}).toDestination();
+                this.fxSynth.volume.value = -10;
+                
+                this.errorSynth = new Tone.MembraneSynth({ pitchDecay: 0.05, octaves: 2, oscillator: { type: "sine" }, envelope: { attack: 0.01, decay: 0.3, sustain: 0, release: 0.2 }}).toDestination();
+                this.errorSynth.volume.value = -8;
+                
+                this.bgMusic = new Tone.Synth({ oscillator: { type: "triangle" }, envelope: { attack: 0.2, decay: 0.3, sustain: 0.2, release: 1 }}).toDestination();
+                this.bgMusic.volume.value = -25;
+                
+                const melodies = [
+                    [{"time": "0:0:0", "note": "C4", "dur": "4n"}, {"time": "0:1:0", "note": "E4", "dur": "4n"}, {"time": "0:2:0", "note": "G4", "dur": "2n"}],
+                    [{"time": "0:0:0", "note": "F4", "dur": "4n"}, {"time": "0:1:0", "note": "A4", "dur": "4n"}, {"time": "0:2:0", "note": "G4", "dur": "2n"}],
+                ];
+
+                this.bgParts = melodies.map(mel => {
+                    const part = new Tone.Part((time, value) => {
+                        this.bgMusic.triggerAttackRelease(value.note, value.dur, time);
+                    }, mel);
+                    part.loop = true; part.loopEnd = "1m"; return part;
+                });
+
+                Tone.Transport.loop = true; Tone.Transport.loopEnd = "8m";
+                this.bgParts[0].start("0m").stop("4m");
+                this.bgParts[1].start("4m").stop("8m");
+                Tone.Transport.bpm.value = 92; 
+                this.initialized = true;
+            },
+            playClick() { if(this.isMusicPlaying && Tone.context && Tone.context.state === 'running') this.uiSynth.triggerAttackRelease("A5", "32n"); },
+            playSuccess() { 
+                if(this.isMusicPlaying && Tone.context && Tone.context.state === 'running') {
+                    const now = Tone.now();
+                    this.fxSynth.triggerAttackRelease(["C4", "E4", "G4", "C5"], "8n", now);
+                } 
+            },
+            playError() { if(this.isMusicPlaying && Tone.context && Tone.context.state === 'running') this.errorSynth.triggerAttackRelease("C2", "8n"); },
+            async toggleMusic() {
+                if(!this.initialized) { await Tone.start(); this.init(); }
+                const btn = document.getElementById('btn-music');
+                if (this.isMusicPlaying) { 
+                    Tone.Transport.pause(); 
+                    btn.classList.replace('bg-rose-700', 'bg-rose-500'); 
+                    btn.classList.remove('ring-4', 'ring-amber-300');
+                    this.isMusicPlaying = false; 
+                } else { 
+                    Tone.Transport.start(); 
+                    btn.classList.replace('bg-rose-500', 'bg-rose-700'); 
+                    btn.classList.add('ring-4', 'ring-amber-300');
+                    this.isMusicPlaying = true; 
+                }
+            }
+        };
+
+        let currentVoice = null;
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices.length) return;
+            
+            const preferredNames = ['Google UK', 'Google US', 'Samantha', 'Hazel', 'Catherine', 'Gordon', 'Daniel', 'Karen', 'Moira'];
+            currentVoice = voices.find(v => v.lang.toLowerCase().startsWith('en') && preferredNames.some(name => v.name.includes(name)));
+            
+            if (!currentVoice) {
+                currentVoice = voices.find(v => {
+                    const normalizedLang = v.lang.replace('_', '-').toLowerCase();
+                    return ['en-gb', 'en-us', 'en-nz', 'en-au'].includes(normalizedLang);
+                });
+            }
+            if (!currentVoice) currentVoice = voices.find(v => v.lang.toLowerCase().startsWith('en'));
+        }
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        // Complete 50 Concepts from Pīwakawaka's Advanced Journeys: English Reading and Writing
+        const levelsData = [
+            { id: 1, title: "1. The Seed: Story Sparks", icon: "🌱", subject: "Spark, Hero & Setting", characterId: "svg-piwakawaka", questions: [
+                {
+                    concept: "Concept 1 • The Idea Spark",
+                    instruction: "Where do stories start?",
+                    visualHTML: `<div class="text-8xl">💡</div>`,
+                    options: [
+                        "With a tiny, invisible spark of imagination that pops into your head!",
+                        "Inside a cold refrigerator",
+                        "Underneath a heavy rock in the garden"
+                    ],
+                    correctAnswer: "With a tiny, invisible spark of imagination that pops into your head!",
+                    successMsg: "Ka pai! Every great story begins with an Idea Spark in your imagination."
+                },
+                {
+                    concept: "Concept 2 • The Hero (Character)",
+                    instruction: "Who is the story about?",
+                    visualHTML: `<div class="text-8xl">🐶</div>`,
+                    options: [
+                        "The Character! Like a brave puppy, a clever princess, or even a talking car",
+                        "Nobody at all, just an empty room",
+                        "A broken pencil on the floor"
+                    ],
+                    correctAnswer: "The Character! Like a brave puppy, a clever princess, or even a talking car",
+                    successMsg: "Yes! The Hero or Character is who our story follows."
+                },
+                {
+                    concept: "Concept 3 • The Setting (The Stage)",
+                    instruction: "Where does the story happen?",
+                    visualHTML: `<div class="text-8xl">🏰</div>`,
+                    options: [
+                        "The Setting is the magical place, like a dark forest, a bouncy castle, or the moon",
+                        "Only inside a closed shoebox",
+                        "Nowhere at all"
+                    ],
+                    correctAnswer: "The Setting is the magical place, like a dark forest, a bouncy castle, or the moon",
+                    successMsg: "Awesome! The Setting is the magical stage where the story takes place."
+                },
+                {
+                    concept: "Concept 4 • The Problem (The Bump)",
+                    instruction: "What happens to the Hero?",
+                    visualHTML: `<div class="text-8xl">🐉</div>`,
+                    options: [
+                        "They hit a bump in the road, like losing their favorite toy or facing a dragon",
+                        "They just sleep all day and nothing ever happens",
+                        "They forget what their name is and go home"
+                    ],
+                    correctAnswer: "They hit a bump in the road, like losing their favorite toy or facing a dragon",
+                    successMsg: "Great! Every exciting adventure has a Problem or a bump in the road."
+                },
+                {
+                    concept: "Concept 5 • The Solution (Fixing the Bump)",
+                    instruction: "How does the story end?",
+                    visualHTML: `<div class="text-8xl">🤝</div>`,
+                    options: [
+                        "The Hero uses their brain or their friends to fix the problem and smile again",
+                        "They give up and cry forever",
+                        "They throw the storybook into the bin"
+                    ],
+                    correctAnswer: "The Hero uses their brain or their friends to fix the problem and smile again",
+                    successMsg: "Perfect! The Solution is how our clever Hero fixes the problem."
+                }
+            ]},
+            { id: 2, title: "2. The Seed: Story Shape", icon: "📖", subject: "Beginning, Middle & End", characterId: "svg-kekeno", questions: [
+                {
+                    concept: "Concept 6 • The Beginning (Once Upon a Time)",
+                    instruction: "How do we start a story?",
+                    visualHTML: `<div class="text-8xl">🚪</div>`,
+                    options: [
+                        "We open the door and invite the listener into our new world",
+                        "We say goodbye and close the book right away",
+                        "We skip straight to the last page"
+                    ],
+                    correctAnswer: "We open the door and invite the listener into our new world",
+                    successMsg: "Ka pai! A great Beginning opens the door to our magical world."
+                },
+                {
+                    concept: "Concept 7 • The Middle (The Big Adventure)",
+                    instruction: "What happens next in the Middle of the story?",
+                    visualHTML: `<div class="text-8xl">🗺️</div>`,
+                    options: [
+                        "The hero goes on a giant, exciting adventure where things get tricky!",
+                        "Everyone goes to bed and turns off the lights",
+                        "The book turns completely blank"
+                    ],
+                    correctAnswer: "The hero goes on a giant, exciting adventure where things get tricky!",
+                    successMsg: "Yes! The Middle is where the giant, exciting adventure happens."
+                },
+                {
+                    concept: "Concept 8 • The End (Happily Ever After)",
+                    instruction: "How do we say goodbye at the End of a story?",
+                    visualHTML: `<div class="text-8xl">🎁</div>`,
+                    options: [
+                        "We tie the story up like a beautiful present so the listener feels happy",
+                        "We stop in the middle of a sentence and run away",
+                        "We tear the last page out of the book"
+                    ],
+                    correctAnswer: "We tie the story up like a beautiful present so the listener feels happy",
+                    successMsg: "Awesome! The End ties our story up like a beautiful present."
+                },
+                {
+                    concept: "Concept 9 • The Title (The Name)",
+                    instruction: "What do we call our story?",
+                    visualHTML: `<div class="text-8xl">🏷️</div>`,
+                    options: [
+                        "A catchy Title that makes people say, 'Ooo, I want to read that!'",
+                        "A secret number that nobody is allowed to see",
+                        "We leave the front cover completely empty"
+                    ],
+                    correctAnswer: "A catchy Title that makes people say, 'Ooo, I want to read that!'",
+                    successMsg: "Great! A catchy Title makes readers excited to open your book."
+                },
+                {
+                    concept: "Concept 10 • The Blurb (The Sneak Peek)",
+                    instruction: "What is the writing on the back of a book?",
+                    visualHTML: `<div class="text-8xl">👀</div>`,
+                    options: [
+                        "A secret sneak peek to tease you about the adventure inside",
+                        "A shopping list for broccoli and socks",
+                        "A list of rules for cleaning your bedroom"
+                    ],
+                    correctAnswer: "A secret sneak peek to tease you about the adventure inside",
+                    successMsg: "Perfect! The Blurb gives readers a fun sneak peek of the adventure."
+                }
+            ]},
+            { id: 3, title: "3. Sprout: Magic Words", icon: "✨", subject: "Nouns, Verbs & Dialogue", characterId: "svg-kiwi", questions: [
+                {
+                    concept: "Concept 11 • Naming Words (Nouns)",
+                    instruction: "What kind of word is 'Apple' or 'Dog'?",
+                    visualHTML: `<div class="text-8xl">🍎</div>`,
+                    options: [
+                        "A naming word! It puts a label on a person, place, or thing",
+                        "A loud sneezing sound",
+                        "A word that makes you invisible"
+                    ],
+                    correctAnswer: "A naming word! It puts a label on a person, place, or thing",
+                    successMsg: "Ka pai! Nouns are naming words for people, places, and things."
+                },
+                {
+                    concept: "Concept 12 • Zooming Words (Verbs)",
+                    instruction: "What kind of word is 'Jump' or 'Run'?",
+                    visualHTML: `<div class="text-8xl">🏃</div>`,
+                    options: [
+                        "An action word! It makes the sentence move and groove",
+                        "A sleepy word that never moves at all",
+                        "The name of a quiet library"
+                    ],
+                    correctAnswer: "An action word! It makes the sentence move and groove",
+                    successMsg: "Yes! Verbs are zooming action words that make sentences move."
+                },
+                {
+                    concept: "Concept 13 • Sparkly Words (Adjectives)",
+                    instruction: "How do we make an apple sound better?",
+                    visualHTML: `<div class="text-8xl">✨</div>`,
+                    options: [
+                        "We use sparkly describing words, like 'The shiny, red, crunchy apple'",
+                        "We hide the apple in a dark cupboard",
+                        "We erase the word apple from the page"
+                    ],
+                    correctAnswer: "We use sparkly describing words, like 'The shiny, red, crunchy apple'",
+                    successMsg: "Awesome! Adjectives are sparkly describing words that paint a picture."
+                },
+                {
+                    concept: "Concept 14 • How Words (Adverbs)",
+                    instruction: "How did the dog jump?",
+                    visualHTML: `<div class="text-8xl">🐕</div>`,
+                    options: [
+                        "He jumped quickly and happily! These words tell us how the action happened",
+                        "He turned into a statue made of stone",
+                        "He forgot how to bark"
+                    ],
+                    correctAnswer: "He jumped quickly and happily! These words tell us how the action happened",
+                    successMsg: "Great! Adverbs tell us how an action happened, like quickly and happily."
+                },
+                {
+                    concept: "Concept 15 • Speech Bubbles (Dialogue)",
+                    instruction: "How do characters talk in a story?",
+                    visualHTML: `<div class="text-8xl">💬</div>`,
+                    options: [
+                        "We write exactly what they say, like drawing a little invisible speech bubble around their words",
+                        "Characters are never allowed to talk in books",
+                        "They only hum with their mouths closed"
+                    ],
+                    correctAnswer: "We write exactly what they say, like drawing a little invisible speech bubble around their words",
+                    successMsg: "Perfect! Dialogue lets our characters speak right off the page."
+                }
+            ]},
+            { id: 4, title: "4. Sprout: Writer's Craft", icon: "💎", subject: "Purpose, Draft & Editing", characterId: "svg-huntaway", questions: [
+                {
+                    concept: "Concept 16 • Entertaining",
+                    instruction: "Why do we write a funny story?",
+                    visualHTML: `<div class="text-8xl">😂</div>`,
+                    options: [
+                        "To Entertain! To make our friends laugh and clap",
+                        "To make everyone fall fast asleep",
+                        "To make our friends do extra chores"
+                    ],
+                    correctAnswer: "To Entertain! To make our friends laugh and clap",
+                    successMsg: "Ka pai! Writing to Entertain brings joy and laughter to our friends."
+                },
+                {
+                    concept: "Concept 17 • Informing",
+                    instruction: "Why do we write a book about real bugs?",
+                    visualHTML: `<div class="text-8xl">🐞</div>`,
+                    options: [
+                        "To Inform! To be a teacher and share a true fact",
+                        "To trick people with silly fibs",
+                        "To hide the bugs under the rug"
+                    ],
+                    correctAnswer: "To Inform! To be a teacher and share a true fact",
+                    successMsg: "Yes! Writing to Inform shares true facts and teaches the world."
+                },
+                {
+                    concept: "Concept 18 • Persuading (Changing Minds)",
+                    instruction: "Why do you write a letter to mom asking for a puppy?",
+                    visualHTML: `<div class="text-8xl">💌</div>`,
+                    options: [
+                        "To Persuade! You use clever words to gently change her mind",
+                        "Because you forgot how to talk out loud",
+                        "To practice drawing circles on paper"
+                    ],
+                    correctAnswer: "To Persuade! You use clever words to gently change her mind",
+                    successMsg: "Awesome! Persuading means using clever, kind words to change someone's mind."
+                },
+                {
+                    concept: "Concept 19 • The Draft (The Messy Try)",
+                    instruction: "Do writers make a perfect story the first time?",
+                    visualHTML: `<div class="text-8xl">📝</div>`,
+                    options: [
+                        "No! They write a messy 'Draft' just to get the ideas out of their head",
+                        "Yes, they never make a single mistake ever",
+                        "No, they ask a robot to do all their thinking"
+                    ],
+                    correctAnswer: "No! They write a messy 'Draft' just to get the ideas out of their head",
+                    successMsg: "Great! Every writer starts with a messy first Draft to catch their ideas."
+                },
+                {
+                    concept: "Concept 20 • Editing (Polishing the Gem)",
+                    instruction: "What happens after the messy draft?",
+                    visualHTML: `<div class="text-8xl">💎</div>`,
+                    options: [
+                        "We act like a jeweler and polish the words until they shine",
+                        "We crumple the paper up and throw it in the mud",
+                        "We hide it under the bed forever"
+                    ],
+                    correctAnswer: "We act like a jeweler and polish the words until they shine",
+                    successMsg: "Perfect! Editing is polishing our words like a sparkling gem."
+                }
+            ]},
+            { id: 5, title: "5. Sprout: Book Building", icon: "📚", subject: "Publishing, Tone & Chapters", characterId: "svg-kea", questions: [
+                {
+                    concept: "Concept 21 • Publishing (Sharing)",
+                    instruction: "What do we do with a finished story?",
+                    visualHTML: `<div class="text-8xl">🌍</div>`,
+                    options: [
+                        "We Publish it, which means we proudly show it to the whole world",
+                        "We lock it inside a treasure chest and lose the key",
+                        "We paint over all the words with black paint"
+                    ],
+                    correctAnswer: "We Publish it, which means we proudly show it to the whole world",
+                    successMsg: "Ka pai! Publishing means proudly sharing your finished story with the world."
+                },
+                {
+                    concept: "Concept 22 • The Audience",
+                    instruction: "Who are you writing for?",
+                    visualHTML: `<div class="text-8xl">👨‍👩‍👧</div>`,
+                    options: [
+                        "Your Audience! You choose different words if you are writing for a baby versus a grown-up",
+                        "Only for chairs and tables in the kitchen",
+                        "Nobody, because books are invisible"
+                    ],
+                    correctAnswer: "Your Audience! You choose different words if you are writing for a baby versus a grown-up",
+                    successMsg: "Yes! Smart writers always think about their Audience."
+                },
+                {
+                    concept: "Concept 23 • Tone (The Mood Voice)",
+                    instruction: "Can a story sound spooky or silly?",
+                    visualHTML: `<div class="text-8xl">🎭</div>`,
+                    options: [
+                        "Yes! The Tone is the invisible mood your words create",
+                        "No, every story in the world sounds like a sleepy robot",
+                        "Only if you shout at the book"
+                    ],
+                    correctAnswer: "Yes! The Tone is the invisible mood your words create",
+                    successMsg: "Awesome! Tone is the special mood voice your words create."
+                },
+                {
+                    concept: "Concept 24 • Chapters (The Mini-Breaks)",
+                    instruction: "How do we read a giant book?",
+                    visualHTML: `<div class="text-8xl">🔖</div>`,
+                    options: [
+                        "The author breaks it into smaller pieces called Chapters so we can rest",
+                        "We have to read the whole giant book in one single breath",
+                        "We cut the book in half with scissors"
+                    ],
+                    correctAnswer: "The author breaks it into smaller pieces called Chapters so we can rest",
+                    successMsg: "Great! Chapters break a big book into cozy mini-breaks."
+                },
+                {
+                    concept: "Concept 25 • Paragraphs (Idea Chunks)",
+                    instruction: "How do we read a giant page?",
+                    visualHTML: `<div class="text-8xl">🧱</div>`,
+                    options: [
+                        "The author groups the sentences into little blocks called Paragraphs, one for each new idea",
+                        "All the words are squished together into one giant blob",
+                        "We only read the first word on the page"
+                    ],
+                    correctAnswer: "The author groups the sentences into little blocks called Paragraphs, one for each new idea",
+                    successMsg: "Perfect! Paragraphs group sentences into neat idea chunks."
+                }
+            ]},
+            { id: 6, title: "6. Sprout: Word Music", icon: "🎵", subject: "Similes, Rhythm & Summary", characterId: "svg-whio", questions: [
+                {
+                    concept: "Concept 26 • Sound Words (Onomatopoeia)",
+                    instruction: "Can words make a noise?",
+                    visualHTML: `<div class="text-8xl">💥</div>`,
+                    options: [
+                        "Yes! Words like BOOM, CRASH, and FIZZ sound exactly like what they are",
+                        "No, words are always completely silent",
+                        "Only if you put batteries inside the book"
+                    ],
+                    correctAnswer: "Yes! Words like BOOM, CRASH, and FIZZ sound exactly like what they are",
+                    successMsg: "Ka pai! Sound words like BOOM and FIZZ bring noisy excitement to stories."
+                },
+                {
+                    concept: "Concept 27 • Comparing (Similes)",
+                    instruction: "How do we describe someone very brave?",
+                    visualHTML: `<div class="text-8xl">🦁</div>`,
+                    options: [
+                        "We say they are 'as brave as a lion!'",
+                        "We say they are 'as sleepy as a pillow!'",
+                        "We don't describe them at all"
+                    ],
+                    correctAnswer: "We say they are 'as brave as a lion!'",
+                    successMsg: "Yes! Comparing two things with 'as' or 'like' is called a Simile."
+                },
+                {
+                    concept: "Concept 28 • Rhythm (The Word Beat)",
+                    instruction: "Do words have a heartbeat?",
+                    visualHTML: `<div class="text-8xl">🥁</div>`,
+                    options: [
+                        "Yes, some sentences bounce with a musical rhythm that makes them fun to say",
+                        "No, words are flat like pancakes",
+                        "Only when a drum is sitting on the table"
+                    ],
+                    correctAnswer: "Yes, some sentences bounce with a musical rhythm that makes them fun to say",
+                    successMsg: "Awesome! Rhythm gives our sentences a bouncy musical beat."
+                },
+                {
+                    concept: "Concept 29 • Fact vs. Opinion",
+                    instruction: "What is the difference between a Fact and an Opinion?",
+                    visualHTML: `<div class="text-8xl">🌤️</div>`,
+                    options: [
+                        "A Fact is 'The sky is blue.' An Opinion is 'Blue is the prettiest color.'",
+                        "Facts and Opinions are the exact same thing",
+                        "A Fact is a silly story and an Opinion is a math number"
+                    ],
+                    correctAnswer: "A Fact is 'The sky is blue.' An Opinion is 'Blue is the prettiest color.'",
+                    successMsg: "Great! A Fact is always true, and an Opinion is how someone feels."
+                },
+                {
+                    concept: "Concept 30 • Summarizing (The Short Version)",
+                    instruction: "How do you tell mom about a 2-hour movie?",
+                    visualHTML: `<div class="text-8xl">🎬</div>`,
+                    options: [
+                        "You Summarize! You only tell her the three most important parts",
+                        "You talk for two whole hours without stopping to breathe",
+                        "You only tell her what color shoes the hero wore"
+                    ],
+                    correctAnswer: "You Summarize! You only tell her the three most important parts",
+                    successMsg: "Perfect! Summarizing means sharing the most important parts in a short way."
+                }
+            ]},
+            { id: 7, title: "7. Stem: Story Thrills", icon: "🪁", subject: "Hooks, Suspense & Climax", characterId: "svg-tui", questions: [
+                {
+                    concept: "Concept 31 • The Brainstorm (Catching Ideas)",
+                    instruction: "How do you find a good idea?",
+                    visualHTML: `<div class="text-8xl">🪁</div>`,
+                    options: [
+                        "You have a Brainstorm, where you let your mind fly like a kite and catch all the wild thoughts!",
+                        "You stare at a blank wall and wait for a year",
+                        "You copy someone else's homework"
+                    ],
+                    correctAnswer: "You have a Brainstorm, where you let your mind fly like a kite and catch all the wild thoughts!",
+                    successMsg: "Ka pai! Brainstorming lets your imagination soar like a kite."
+                },
+                {
+                    concept: "Concept 32 • The Fishing Hook (The Opening)",
+                    instruction: "How do you start an exciting story?",
+                    visualHTML: `<div class="text-8xl">🎣</div>`,
+                    options: [
+                        "With a super exciting first sentence that catches the reader like a fish!",
+                        "With a really boring sentence about watching paint dry",
+                        "By writing 'The End' on the very first line"
+                    ],
+                    correctAnswer: "With a super exciting first sentence that catches the reader like a fish!",
+                    successMsg: "Yes! A great Hook catches the reader's attention right away."
+                },
+                {
+                    concept: "Concept 33 • Suspense (The Tiptoe Feeling)",
+                    instruction: "What makes you want to turn the page?",
+                    visualHTML: `<div class="text-8xl">🐾</div>`,
+                    options: [
+                        "Suspense! It is the exciting, tiptoe feeling of 'What happens next?!'",
+                        "Because the pages are glued together",
+                        "Because someone told you the ending already"
+                    ],
+                    correctAnswer: "Suspense! It is the exciting, tiptoe feeling of 'What happens next?!'",
+                    successMsg: "Awesome! Suspense gives readers that thrilling tiptoe feeling."
+                },
+                {
+                    concept: "Concept 34 • The Climax (The Giant Boom)",
+                    instruction: "What is the most exciting part of the story?",
+                    visualHTML: `<div class="text-8xl">🌋</div>`,
+                    options: [
+                        "The Climax! It is the giant moment where the hero finally faces the dragon",
+                        "When the hero is brushing their teeth before bed",
+                        "The blank page at the very back of the book"
+                    ],
+                    correctAnswer: "The Climax! It is the giant moment where the hero finally faces the dragon",
+                    successMsg: "Great! The Climax is the biggest, most exciting moment of the whole tale."
+                },
+                {
+                    concept: "Concept 35 • The Secret Lesson (Theme)",
+                    instruction: "Do stories have secrets?",
+                    visualHTML: `<div class="text-8xl">💝</div>`,
+                    options: [
+                        "Yes, a Theme is a secret lesson hidden inside, like 'Always be kind to your friends.'",
+                        "No, stories are just random words with no meaning",
+                        "Only if you read them upside down"
+                    ],
+                    correctAnswer: "Yes, a Theme is a secret lesson hidden inside, like 'Always be kind to your friends.'",
+                    successMsg: "Perfect! The Theme is the heartwarming lesson hidden inside the story."
+                }
+            ]},
+            { id: 8, title: "8. Stem: Clever Tricks", icon: "🎩", subject: "Metaphor, Camera & News", characterId: "svg-ruru", questions: [
+                {
+                    concept: "Concept 36 • Same Sounds (Alliteration)",
+                    instruction: "What is it called when words start with the same sound?",
+                    visualHTML: `<div class="text-8xl">🎹</div>`,
+                    options: [
+                        "Alliteration! Like 'Peter Pan plays piano perfectly'",
+                        "A whisper that nobody can hear",
+                        "Spelling every word backwards"
+                    ],
+                    correctAnswer: "Alliteration! Like 'Peter Pan plays piano perfectly'",
+                    successMsg: "Ka pai! Alliteration makes tongue-tingling sentences with matching starting sounds."
+                },
+                {
+                    concept: "Concept 37 • Magic Pretending (Metaphor)",
+                    instruction: "What if you say 'My dad is a giant bear'?",
+                    visualHTML: `<div class="text-8xl">🐻</div>`,
+                    options: [
+                        "That is a Metaphor! He isn't really a bear, but he gives giant, warm hugs!",
+                        "It means your dad lives in a cave in the woods",
+                        "It means you forgot what your dad looks like"
+                    ],
+                    correctAnswer: "That is a Metaphor! He isn't really a bear, but he gives giant, warm hugs!",
+                    successMsg: "Yes! A Metaphor uses magic pretending to paint a vivid picture."
+                },
+                {
+                    concept: "Concept 38 • Silly Stretching (Hyperbole)",
+                    instruction: "What if you say 'I am so hungry I could eat a whole house!'?",
+                    visualHTML: `<div class="text-8xl">🏠</div>`,
+                    options: [
+                        "That is a silly stretch just to show how hungry you feel",
+                        "It means you actually eat bricks and windows for dinner",
+                        "It means you are not hungry at all"
+                    ],
+                    correctAnswer: "That is a silly stretch just to show how hungry you feel",
+                    successMsg: "Awesome! Hyperbole is a big, silly stretch to show strong feelings."
+                },
+                {
+                    concept: "Concept 39 • The Camera Lens (Point of View)",
+                    instruction: "Who is telling the story?",
+                    visualHTML: `<div class="text-8xl">📷</div>`,
+                    options: [
+                        "If I say 'I went to the park,' I am holding the camera. If I say 'He went to the park,' I am watching him",
+                        "A ghost who isn't in the book",
+                        "Nobody tells the story, it just appears by magic"
+                    ],
+                    correctAnswer: "If I say 'I went to the park,' I am holding the camera. If I say 'He went to the park,' I am watching him",
+                    successMsg: "Great! Point of View shows whose camera lens we are looking through."
+                },
+                {
+                    concept: "Concept 40 • The News (Journalism)",
+                    instruction: "What is the News?",
+                    visualHTML: `<div class="text-8xl">📰</div>`,
+                    options: [
+                        "Stories written by brave reporters who tell the town exactly what happened today",
+                        "Made-up fairy tales about flying unicorns",
+                        "Old grocery lists from a hundred years ago"
+                    ],
+                    correctAnswer: "Stories written by brave reporters who tell the town exactly what happened today",
+                    successMsg: "Perfect! Journalism shares real-world stories about what happened today."
+                }
+            ]},
+            { id: 9, title: "9. Stem: Sharing Voices", icon: "🎤", subject: "Interviews, Reviews & Debate", characterId: "svg-takahe", questions: [
+                {
+                    concept: "Concept 41 • The Interview (Asking Questions)",
+                    instruction: "How does a reporter get the story?",
+                    visualHTML: `<div class="text-8xl">🎤</div>`,
+                    options: [
+                        "They ask people very smart questions to find the truth",
+                        "They stay at home and make everything up",
+                        "They only talk to their pet goldfish"
+                    ],
+                    correctAnswer: "They ask people very smart questions to find the truth",
+                    successMsg: "Ka pai! An Interview is asking smart questions to discover the truth."
+                },
+                {
+                    concept: "Concept 42 • The Signature",
+                    instruction: "What do you do when your story is finished?",
+                    visualHTML: `<div class="text-8xl">✒️</div>`,
+                    options: [
+                        "You put your beautiful name at the bottom to say, 'I made this!'",
+                        "You scribble over the whole page",
+                        "You write somebody else's name on it"
+                    ],
+                    correctAnswer: "You put your beautiful name at the bottom to say, 'I made this!'",
+                    successMsg: "Yes! Your Signature proudly tells the world that you are the author."
+                },
+                {
+                    concept: "Concept 43 • The Review",
+                    instruction: "What happens after someone reads your book?",
+                    visualHTML: `<div class="text-8xl">🌟</div>`,
+                    options: [
+                        "They give it a Review, which is their honest opinion, like giving it 5 golden stars!",
+                        "They eat the pages for lunch",
+                        "They forget how to read"
+                    ],
+                    correctAnswer: "They give it a Review, which is their honest opinion, like giving it 5 golden stars!",
+                    successMsg: "Awesome! A Review shares what readers loved about your book."
+                },
+                {
+                    concept: "Concept 44 • The Gentle Tennis Match (Debating)",
+                    instruction: "How do we argue with words?",
+                    visualHTML: `<div class="text-8xl">🎾</div>`,
+                    options: [
+                        "Like a gentle tennis match, bouncing smart ideas back and forth instead of shouting",
+                        "By yelling as loud as we can and stomping our feet",
+                        "By covering our ears and running out of the room"
+                    ],
+                    correctAnswer: "Like a gentle tennis match, bouncing smart ideas back and forth instead of shouting",
+                    successMsg: "Great! Debating is bouncing smart, respectful ideas back and forth."
+                },
+                {
+                    concept: "Concept 45 • The Power of Words",
+                    instruction: "Can a single word change the world?",
+                    visualHTML: `<div class="text-8xl">🌈</div>`,
+                    options: [
+                        "Yes! Words can start friendships, fix sad hearts, and invent the future",
+                        "No, words are too tiny to do anything important",
+                        "Only if the word is written in giant letters on the moon"
+                    ],
+                    correctAnswer: "Yes! Words can start friendships, fix sad hearts, and invent the future",
+                    successMsg: "Perfect! Your words have the superpower to heal hearts and change the world."
+                }
+            ]},
+            { id: 10, title: "10. Bloom: Master Author", icon: "👑", subject: "Heart, Boldness & Voice", characterId: "svg-kakapo", questions: [
+                {
+                    concept: "Concept 46 • Your Hero",
+                    instruction: "If you wrote a story today, who would your hero be?",
+                    visualHTML: `<div class="text-8xl">🐭</div>`,
+                    options: [
+                        "A tiny, brave mouse with a magic cape!",
+                        "Nothing, because I don't have any imagination",
+                        "An invisible speck of dust that never moves"
+                    ],
+                    correctAnswer: "A tiny, brave mouse with a magic cape!",
+                    successMsg: "Ka pai! A tiny, brave mouse with a magic cape is an amazing hero."
+                },
+                {
+                    concept: "Concept 47 • Writer's Block",
+                    instruction: "What do you do if your brain runs out of ideas?",
+                    visualHTML: `<div class="text-8xl">🌳</div>`,
+                    options: [
+                        "I take a deep breath, go play outside, and let my brain have a little rest!",
+                        "I break my pencil in half and never write again",
+                        "I cry on my notebook for three days"
+                    ],
+                    correctAnswer: "I take a deep breath, go play outside, and let my brain have a little rest!",
+                    successMsg: "Yes! Playing outside and resting helps fresh ideas pop right back in."
+                },
+                {
+                    concept: "Concept 48 • Being Bold",
+                    instruction: "Is it okay to write a totally silly, crazy idea?",
+                    visualHTML: `<div class="text-8xl">🚀</div>`,
+                    options: [
+                        "Yes! The best stories in the world came from bold, wild imaginations",
+                        "No, stories are only allowed to be serious and boring",
+                        "No, you must only write about grey rocks"
+                    ],
+                    correctAnswer: "Yes! The best stories in the world came from bold, wild imaginations",
+                    successMsg: "Awesome! Bold, wild imaginations create the best stories in the world."
+                },
+                {
+                    concept: "Concept 49 • The Golden Rule",
+                    instruction: "What is the most important rule of writing?",
+                    visualHTML: `<div class="text-8xl">❤️</div>`,
+                    options: [
+                        "Always write from your heart, because your ideas are special and matter",
+                        "Only write what other people tell you to write",
+                        "Use the longest, hardest words so nobody understands you"
+                    ],
+                    correctAnswer: "Always write from your heart, because your ideas are special and matter",
+                    successMsg: "Great! Writing from your heart is the Golden Rule of every author."
+                },
+                {
+                    concept: "Concept 50 • The Communicator",
+                    instruction: "Who has the power to make people laugh, learn, and dream using just their words?",
+                    visualHTML: `<div class="text-8xl">👑</div>`,
+                    options: [
+                        "I do! Because I am a Master Storyteller",
+                        "Only grown-ups who wear tall hats",
+                        "A sleeping cat on the sofa"
+                    ],
+                    correctAnswer: "I do! Because I am a Master Storyteller",
+                    successMsg: "Tino pai! You are a brilliant Master Storyteller!"
+                }
+            ]}
+        ];
+
+        function sanitizeForSpeech(text) {
+            if (!text) return "";
+            let safeText = text;
+            
+            // QA Fix: Longest Te Reo Māori phrases MUST be ordered before shorter prefix substrings
+            // ("Tino Pai Rawa Atu" before "Tino pai") so shorter keys never partially consume longer phrases.
+            const dictionary = [
+                ["Tino Pai Rawa Atu", "Excellent"],
+                ["Tino pai", "Very good"],
+                ["Kia ora", "Hello"],
+                ["Pīwakawaka", "Fantail bird"],
+                ["Ka pai", "Good job"],
+                ["Kekeno", "New Zealand fur seal"]
+            ];
+            
+            for (const [key, value] of dictionary) {
+                const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                safeText = safeText.replace(
+                    new RegExp(`(^|[^a-zA-ZāēīōūĀĒĪŌŪ])(${escapedKey})(?=[^a-zA-ZāēīōūĀĒĪŌŪ]|$)`, "gi"),
+                    `$1${value}`
+                );
+            }
+
+            // Normalize expressive vocalization "Ooo" -> "Ooh" so TTS engines never spell out "O-O-O"
+            safeText = safeText.replace(/\bOoo\b/g, "Ooh");
+
+            // Normalize all-caps onomatopoeia words (BOOM, CRASH, FIZZ) to lowercase so no TTS voice reads them as acronyms
+            safeText = safeText.replace(/\b(BOOM|CRASH|FIZZ)\b/g, match => match.toLowerCase());
+
+            // Normalize em-dashes and en-dashes to a natural comma pause
+            safeText = safeText.replace(/\s*[—–]\s*/g, ", ");
+
+            // Strip decorative single quotes wrapping words or phrases while preserving contractions (don't, isn't, it's)
+            safeText = safeText.replace(/(^|[^a-zA-Z])'([^']+)'(?=[^a-zA-Z]|$)/g, "$1$2");
+
+            return safeText.trim();
+        }
+
+        let activeUtterance = null;
+        let speechTimeout = null;
+        let speechFallbackTimer = null;
+        let currentSpeechSession = 0;
+
+        function clearAllTtsHighlights() {
+            document.querySelectorAll('.tts-active').forEach(el => el.classList.remove('tts-active'));
+        }
+
+        function stopSpeech() {
+            currentSpeechSession++;
+            if (speechTimeout) {
+                clearTimeout(speechTimeout);
+                speechTimeout = null;
+            }
+            if (speechFallbackTimer) {
+                clearTimeout(speechFallbackTimer);
+                speechFallbackTimer = null;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            clearAllTtsHighlights();
+            activeUtterance = null;
+        }
+
+        function speak(text, onEndCallback = null, highlightTarget = null) {
+            if (!('speechSynthesis' in window)) {
+                if (typeof onEndCallback === 'function') setTimeout(onEndCallback, 1200);
+                return;
+            }
+
+            stopSpeech();
+            const sessionId = currentSpeechSession;
+
+            speechTimeout = setTimeout(() => {
+                if (sessionId !== currentSpeechSession) return;
+                if (!currentVoice) loadVoices();
+
+                if (window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                }
+
+                const cleanText = sanitizeForSpeech(text);
+                const rawChunks = cleanText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleanText];
+                const chunks = rawChunks.map(c => c.trim()).filter(Boolean);
+
+                const pacing = SpeechPacing.current;
+                let callbackFired = false;
+
+                const targetEl = highlightTarget || (GameState.currentScreen === 'level' ? document.getElementById('instruction-box') : null);
+
+                const finishAll = () => {
+                    if (sessionId !== currentSpeechSession) return;
+                    if (speechFallbackTimer) {
+                        clearTimeout(speechFallbackTimer);
+                        speechFallbackTimer = null;
+                    }
+                    clearAllTtsHighlights();
+                    activeUtterance = null;
+                    if (!callbackFired && typeof onEndCallback === 'function') {
+                        callbackFired = true;
+                        onEndCallback();
+                    }
+                };
+
+                if (typeof onEndCallback === 'function') {
+                    const wordCount = cleanText.split(/\s+/).length;
+                    const msPerWord = Math.round(520 / pacing.rate);
+                    const totalPauseMs = Math.max(0, chunks.length - 1) * pacing.pauseMs;
+                    const estimatedDurationMs = Math.max(2600, wordCount * msPerWord + totalPauseMs + 1000);
+                    speechFallbackTimer = setTimeout(finishAll, estimatedDurationMs);
+                }
+
+                let chunkIndex = 0;
+                const speakNextChunk = () => {
+                    if (sessionId !== currentSpeechSession) return;
+                    if (chunkIndex >= chunks.length) {
+                        finishAll();
+                        return;
+                    }
+
+                    const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex]);
+                    activeUtterance = utterance;
+                    if (currentVoice) utterance.voice = currentVoice;
+
+                    utterance.rate = pacing.rate;
+                    utterance.pitch = 1.04;
+
+                    if (targetEl && chunkIndex === 0) {
+                        utterance.onstart = () => {
+                            if (sessionId === currentSpeechSession) targetEl.classList.add('tts-active');
+                        };
+                    }
+
+                    utterance.onend = () => {
+                        if (sessionId !== currentSpeechSession) return;
+                        chunkIndex++;
+                        if (chunkIndex < chunks.length) {
+                            speechTimeout = setTimeout(speakNextChunk, pacing.pauseMs);
+                        } else {
+                            finishAll();
+                        }
+                    };
+
+                    utterance.onerror = () => {
+                        if (sessionId !== currentSpeechSession) return;
+                        finishAll();
+                    };
+
+                    window.speechSynthesis.speak(utterance);
+                };
+
+                speakNextChunk();
+            }, 45);
+        }
+
+        function burstStoryConfetti(x, y) {
+            const symbols = ['📖', '🪶', '✨', '🌟', '💡', '💬', '👑'];
+            for (let i = 0; i < 25; i++) {
+                let particle = document.createElement('div');
+                particle.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.className = 'particle text-4xl drop-shadow-md';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 80 + Math.random() * 160;
+                particle.style.setProperty('--tx', `calc(-50% + ${Math.cos(angle) * velocity}px)`);
+                particle.style.setProperty('--ty', `calc(-50% + ${Math.sin(angle) * velocity}px)`);
+                particle.style.setProperty('--rot', `${Math.random() * 360}deg`);
+                
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 900);
+            }
+        }
+
+        function renderHub() {
+            const container = document.getElementById('map-nodes');
+            container.innerHTML = '';
+            levelsData.forEach((level) => {
+                const isLocked = level.id > GameState.unlockedLevel;
+                const btn = document.createElement('button');
+                btn.className = `game-btn p-5 sm:p-7 rounded-3xl border-4 border-white text-left flex items-center gap-4 sm:gap-6 w-full ${isLocked ? 'bg-slate-200 level-locked text-slate-400' : 'bg-white hover:bg-amber-50 shadow-lg'}`;
+                btn.innerHTML = `<div class="text-5xl sm:text-6xl drop-shadow-md">${isLocked ? '🔒' : level.icon}</div><div class="flex-1 min-w-0"><div class="font-black text-xl sm:text-3xl text-slate-800 truncate serif-heading">${level.title}</div><div class="text-sm sm:text-lg font-extrabold uppercase tracking-wider mt-1 ${isLocked ? 'text-slate-400' : 'text-amber-700'}">${isLocked ? 'Locked' : level.subject}</div></div>`;
+                if (!isLocked) btn.onclick = () => loadLevel(level);
+                container.appendChild(btn);
+            });
+        }
+
+        // Fisher-Yates shuffle so the correct answer is distributed across all 3 button positions
+        function shuffleOptions(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function loadLevel(level, isNextQuestion = false) {
+            GameState.currentLevelObj = level;
+            GameState.currentScreen = 'level';
+            GameState.isTransitioning = false;
+            
+            if (!isNextQuestion) {
+                GameState.currentQuestionIndex = 0;
+                document.getElementById('screen-hub').classList.replace('slide-in-right', 'slide-out-left');
+                document.getElementById('screen-level').classList.replace('slide-out-right', 'slide-in-right');
+            }
+            
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            
+            const progressContainer = document.getElementById('level-progress');
+            progressContainer.innerHTML = '';
+            for (let i = 0; i < level.questions.length; i++) {
+                const star = document.createElement('span');
+                star.innerText = '⭐';
+                star.className = `text-lg sm:text-2xl drop-shadow-sm ${i <= GameState.currentQuestionIndex ? 'star-filled text-amber-400' : 'star-empty text-slate-300'}`;
+                progressContainer.appendChild(star);
+            }
+            
+            document.getElementById('concept-badge').innerText = currentQ.concept || level.subject;
+            document.getElementById('level-instruction').innerText = currentQ.instruction;
+            document.getElementById('level-visual').innerHTML = currentQ.visualHTML;
+            document.getElementById('level-character').innerHTML = document.getElementById(level.characterId).innerHTML;
+            document.getElementById('level-character').className = 'animate-float';
+
+            const optionsContainer = document.getElementById('level-options');
+            optionsContainer.innerHTML = '';
+            
+            const colors = [
+                'bg-amber-100 border-amber-300 text-amber-950',
+                'bg-rose-100 border-rose-300 text-rose-950',
+                'bg-teal-100 border-teal-300 text-teal-950'
+            ];
+
+            const displayOptions = shuffleOptions(currentQ.options);
+
+            displayOptions.forEach((opt, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-stretch gap-2 sm:gap-3 w-full';
+
+                const btn = document.createElement('button');
+                btn.className = `option-answer-btn game-btn ${colors[idx % colors.length]} hover:brightness-95 font-extrabold text-lg sm:text-2xl py-4 px-5 sm:py-6 sm:px-8 rounded-3xl border-4 flex-1 h-auto min-h-[82px] sm:min-h-[96px] whitespace-normal break-words leading-snug flex items-center justify-center text-center shadow-lg relative overflow-hidden`;
+                btn.innerHTML = `<span class="relative z-10">${opt}</span>`;
+                btn.onclick = () => checkAnswer(opt, level, btn);
+
+                const ttsOptionBtn = document.createElement('button');
+                ttsOptionBtn.type = 'button';
+                ttsOptionBtn.className = 'option-tts-btn game-btn bg-sky-100 hover:bg-sky-200 border-sky-300 text-sky-900 rounded-3xl border-4 px-3.5 sm:px-5 flex items-center justify-center text-xl sm:text-3xl shadow-lg shrink-0';
+                ttsOptionBtn.title = 'Listen to this answer';
+                ttsOptionBtn.setAttribute('aria-label', 'Listen to option: ' + opt);
+                ttsOptionBtn.innerText = '🔊';
+                ttsOptionBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    if (GameState.isTransitioning) return;
+                    speak(opt, null, btn);
+                };
+
+                row.appendChild(btn);
+                row.appendChild(ttsOptionBtn);
+                optionsContainer.appendChild(row);
+            });
+            
+            document.getElementById('level-playarea').scrollTop = 0;
+
+            speak(currentQ.instruction, null, document.getElementById('instruction-box'));
+        }
+
+        function checkAnswer(selected, level, btnElement) {
+            if (GameState.isTransitioning) return;
+
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            const allAnswerBtns = document.getElementById('level-options').querySelectorAll('.option-answer-btn');
+            const allTtsBtns = document.getElementById('level-options').querySelectorAll('.option-tts-btn');
+            
+            if (selected === currentQ.correctAnswer) {
+                GameState.isTransitioning = true;
+                SoundManager.playSuccess();
+                allAnswerBtns.forEach(b => b.disabled = true);
+                allTtsBtns.forEach(b => b.disabled = true);
+                
+                btnElement.className = "option-answer-btn game-btn bg-emerald-600 border-emerald-700 text-white font-extrabold text-lg sm:text-2xl py-4 px-5 sm:py-6 sm:px-8 rounded-3xl border-4 flex-1 scale-[1.02] h-auto min-h-[82px] sm:min-h-[96px] whitespace-normal break-words leading-snug flex items-center justify-center text-center z-10 transition-transform duration-300 shadow-2xl";
+                
+                const rect = btnElement.getBoundingClientRect();
+                burstStoryConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                
+                document.getElementById('level-character').classList.replace('animate-float', 'animate-bounce-fast');
+
+                speak(currentQ.successMsg, () => {
+                    if (GameState.currentScreen !== 'level') return;
+
+                    if (GameState.currentQuestionIndex < level.questions.length - 1) {
+                        const loader = document.getElementById('loading-overlay');
+                        loader.classList.remove('hidden');
+                        loader.classList.add('pointer-events-auto');
+                        setTimeout(() => loader.classList.remove('opacity-0'), 10);
+                        
+                        setTimeout(() => {
+                            if (GameState.currentScreen !== 'level') return;
+                            GameState.currentQuestionIndex++; 
+                            loadLevel(level, true);
+                            loader.classList.add('opacity-0');
+                            loader.classList.remove('pointer-events-auto');
+                            setTimeout(() => loader.classList.add('hidden'), 300);
+                        }, 900); 
+                    } else {
+                        GameState.isTransitioning = false;
+                        if (level.id === 10) { 
+                            const modal = document.getElementById('modal-finale');
+                            modal.classList.remove('hidden'); 
+                            document.getElementById('finale-box').classList.remove('scale-90');
+                            speak("Tino Pai Rawa Atu! You are a brilliant Master Storyteller!");
+                        } else {
+                            const modal = document.getElementById('modal-success');
+                            modal.classList.remove('hidden'); 
+                            document.getElementById('success-box').classList.remove('scale-90');
+                            speak("Ka pai! Wonderful Writer!");
+                            if (GameState.unlockedLevel === level.id) GameState.unlockedLevel++;
+                        }
+                    }
+                }, btnElement);
+            } else {
+                SoundManager.playError();
+                
+                const originalClass = btnElement.className;
+                btnElement.className = "option-answer-btn game-btn bg-rose-600 border-rose-700 text-white font-extrabold text-lg sm:text-2xl py-4 px-5 sm:py-6 sm:px-8 rounded-3xl border-4 flex-1 h-auto min-h-[82px] sm:min-h-[96px] whitespace-normal break-words leading-snug flex items-center justify-center text-center shadow-lg";
+                
+                setTimeout(() => btnElement.className = originalClass, 600);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-float');
+                void charEl.offsetWidth; 
+                charEl.classList.add('error-shake');
+                setTimeout(() => { charEl.classList.remove('error-shake'); charEl.classList.add('animate-float'); }, 400);
+
+                speak("Not quite! Listen closely to the story clue and try again. " + currentQ.instruction, null, document.getElementById('instruction-box'));
+            }
+        }
+
+        window.onload = () => {
+            document.getElementById('btn-back')?.addEventListener('click', () => {
+                GameState.currentScreen = 'hub';
+                GameState.isTransitioning = false;
+                const loader = document.getElementById('loading-overlay');
+                loader.classList.add('opacity-0', 'hidden');
+                loader.classList.remove('pointer-events-auto');
+                document.getElementById('screen-level').classList.replace('slide-in-right', 'slide-out-right');
+                document.getElementById('screen-hub').classList.replace('slide-out-left', 'slide-in-right');
+                stopSpeech();
+                renderHub();
+            });
+            
+            document.getElementById('btn-next')?.addEventListener('click', () => {
+                stopSpeech();
+                document.getElementById('success-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-success').classList.add('hidden'), 200);
+                document.getElementById('btn-back').click();
+            });
+
+            document.getElementById('btn-restart')?.addEventListener('click', () => {
+                stopSpeech();
+                document.getElementById('finale-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-finale').classList.add('hidden'), 200);
+                GameState.unlockedLevel = 1;
+                document.getElementById('btn-back').click();
+            });
+            
+            document.getElementById('btn-speech')?.addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                if (GameState.currentScreen === 'hub') speak(document.getElementById('hub-instruction').innerText);
+                else if (GameState.currentScreen === 'level') speak(GameState.currentLevelObj.questions[GameState.currentQuestionIndex].instruction, null, document.getElementById('instruction-box'));
+            });
+
+            document.getElementById('btn-speed')?.addEventListener('click', () => {
+                const mode = SpeechPacing.cycle();
+                document.getElementById('speed-icon').innerText = mode.icon;
+                document.getElementById('speed-label').innerText = mode.label;
+                document.getElementById('btn-speed').title = mode.title;
+
+                if (GameState.isTransitioning) return;
+                if (GameState.currentScreen === 'hub') {
+                    speak(document.getElementById('hub-instruction').innerText);
+                } else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    speak(GameState.currentLevelObj.questions[GameState.currentQuestionIndex].instruction, null, document.getElementById('instruction-box'));
+                }
+            });
+
+            document.getElementById('instruction-box')?.addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    speak(GameState.currentLevelObj.questions[GameState.currentQuestionIndex].instruction, null, document.getElementById('instruction-box'));
+                }
+            });
+            
+            document.getElementById('btn-educator')?.addEventListener('click', () => {
+                if (!GameState.isTransitioning) stopSpeech();
+                document.getElementById('modal-educator').classList.remove('hidden');
+                setTimeout(() => document.getElementById('educator-box').classList.remove('scale-90'), 10);
+            });
+            
+            document.getElementById('btn-close-educator')?.addEventListener('click', () => {
+                if (!GameState.isTransitioning) stopSpeech();
+                document.getElementById('educator-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-educator').classList.add('hidden'), 200);
+            });
+            
+            document.getElementById('btn-music')?.addEventListener('click', () => SoundManager.toggleMusic());
+            document.body.addEventListener('click', (e) => {
+                const btn = e.target.closest('.game-btn');
+                if (btn && btn.id !== 'btn-music' && btn.id !== 'btn-speech' && btn.id !== 'btn-speed') {
+                    SoundManager.playClick();
+                }
+            });
+            
+            renderHub();
+        };
+    </script>
+</body>
+</html>
